@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Command History</title>
+</head>
+
+<body>
+    <h1>Command History</h1>
+    <form method="get">
+    <label for="action">Filter by Action:</label>
+
+    <select name="action" id="action">
+
+        <option value="">ALL</option>
+
+        <option value="OPEN_YOUTUBE"
+            {% if action_filter == "OPEN_YOUTUBE" %}selected{% endif %}>
+            YouTube
+        </option>
+
+        <option value="OPEN_SPOTIFY"
+            {% if action_filter == "OPEN_SPOTIFY" %}selected{% endif %}>
+            Spotify
+        </option>
+
+        <option value="OPEN_INSTAGRAM"
+            {% if action_filter == "OPEN_INSTAGRAM" %}selected{% endif %}>
+            Instagram
+        </option>
+
+        <option value="OPEN_WHATSAPP"
+            {% if action_filter == "OPEN_WHATSAPP" %}selected{% endif %}>
+            WhatsApp
+        </option>
+
+        <option value="UNKNOWN"
+            {% if action_filter == "UNKNOWN" %}selected{% endif %}>
+            Unknown
+        </option>
+
+    </select>
+
+    <button type="submit">Filter</button>
+</form>
+    {% if commands %}
+        <ul>
+            {% for command in commands %}
+                <li>
+                    <p>Command: {{ command.command }}</p>
+                    <p>Action: {{ command.action }}</p>
+                    <p>Time: {{ command.created_at }}</p>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No commands found.</p>
+    {% endif %}
+    {% if page_obj.has_other_pages %}
+    <div>
+        {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}{% if action_filter %}&action={{ action_filter }}{% endif %}">
+                Previous
+            </a>
+        {% endif %}
+
+        <span>
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+        </span>
+
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}{% if action_filter %}&action={{ action_filter }}{% endif %}">
+                Next
+            </a>
+        {% endif %}
+    </div>
+{% endif %}
+
+</body>
+</html>

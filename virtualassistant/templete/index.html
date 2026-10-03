@@ -110,30 +110,38 @@
     </div>
 
     <script>
-        function startListening() {
-            fetch('/listen')
-                .then(response => response.json())
-                .then(data => {
-                    const responseText = data.response.toLowerCase();
-                    document.getElementById('desc').innerText = data.response;
-
-                    if (responseText.includes("open whatsapp")) {
-                        openWhatsApp();
-                    } else if (responseText.includes("open spotify")) {
-                        openSpotify();
-                    } else if (responseText.includes("open youtube")) {
-                        openYouTube();
-                    } else if (responseText.includes("open instagram")) {
-                        openInstagram();
-                    } else {
-                        document.getElementById('desc').innerText += "\nCommand not recognized.";
-                    }
-                })
-                .catch(error => {
-                    document.getElementById('desc').innerText = "Error: " + error;
-                    console.error('Error during listening:', error);
-                });
+         function startListening() {
+    fetch('/listen/', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}'
         }
+    })
+    .then(response => response.json())
+    .then(data => {
+
+        if (data.error) {
+            document.getElementById('desc').innerText =
+                "Error: " + data.error;
+            return;
+        }
+
+        document.getElementById('desc').innerText =
+            data.message;
+
+        const handler = actionHandler[data.action];
+
+        if (handler) {
+            handler();
+        }
+    })
+    .catch(error => {
+        document.getElementById('desc').innerText =
+            "Error: " + error;
+
+        console.error('Error during listening:', error);
+    });
+}
 
         function openWhatsApp() {
             try {
@@ -174,27 +182,53 @@
                 console.error('Instagram open failed:', err);
             }
         }
+        const actionHandler={
+            'OPEN_WHATSAPP':openWhatsApp,
+            'OPEN_SPOTIFY':openSpotify,
+            'OPEN_YOUTUBE':openYouTube,
+            'OPEN_INSTAGRAM':openInstagram,
+        };
 
         function handleSearch() {
-            const query = document.getElementById('search-input').value.trim().toLowerCase();
-            switch (true) {
-                case query.includes("whatsapp"):
-                    openWhatsApp();
-                    break;
-                case query.includes("spotify"):
-                    openSpotify();
-                    break;
-                case query.includes("youtube"):
-                    openYouTube();
-                    break;
-                case query.includes("instagram"):
-                    openInstagram();
-                    break;
-                default:
-                    document.getElementById('desc').innerText = `You searched for: "${query}"`;
-                    break;
+            const query = document.getElementById('search-input').value.trim();
+            if (!query){
+                document.getElementById('desc').innerText = "Please enter a command.";
+                return;
             }
+            fetch('/command/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: 'command=' + encodeURIComponent(query)
+            })
+            .then (response => response.json())
+            .then(data => {
+                if (data.error) {
+                    document.getElementById('desc').innerText = "Error: " + data.error; 
+                    return;
+                } else {
+                    console.log('Command processed:', data);
+                    document.getElementById('desc').innerText = data.message;
+
+                    const handler=actionHandler[data.action];
+                    if (handler){
+                        handler();
+                    }
+                    
+                }
+            })
+            .catch(error => {
+                document.getElementById('desc').innerText ="Error connecting to the server.";
+                console.error('Command request failed:', error);
+            });
         }
+        document.getElementById('search-input').addEventListener('keydown', function(event) {
+    if (event.key === 'Enter') {
+        handleSearch();
+    }
+});
     </script>
 </body>
 </html>

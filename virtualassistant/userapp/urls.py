@@ -3,6 +3,9 @@ from . import views
 urlpatterns=[
     path('',views.home,name='Home'),
     path('listen/',views.listen,name='listen'),
-    #path('whatsapp/', views.whatsapp, name='whatsapp'),
+    path('login/', views.login_view,name='login'),
+    path('history/',views.history,name='history'),
+    path('command/',views.command,name='command'),
 
 ]
+    
