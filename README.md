@@ -189,6 +189,7 @@ The following are examples of commands supported through the configured command-
 | Open YouTube | Opens YouTube |
 | Open WhatsApp | Opens WhatsApp Web |
 | Open Instagram | Opens Instagram |
+| Open Spotify | Opens Spotify |
 
 The supported commands depend on the website mappings implemented in the backend.
 
