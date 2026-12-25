@@ -1,1 +1,25 @@
-virtualassistant/env/ 
+# Python virtual environments
+env/
+env2/
+venv/
+.venv/
+
+# Python cache
+__pycache__/
+**/__pycache__/
+*.py[cod]
+
+# Django local database and logs
+db.sqlite3
+*.log
+
+# Secrets
+.env
+
+# Playwright
+playwright-report/
+test-results/
+
+# IDE
+.vscode/
+.idea/
