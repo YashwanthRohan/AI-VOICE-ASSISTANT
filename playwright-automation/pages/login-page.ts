@@ -18,4 +18,9 @@ export class LoginPage{
         await this.password.fill(password);
         await this.loginButton.click();
     }
+
+    async getErrorMessage():Promise<string|null>{
+        const message = await this.page.getByText('Invalid credentials').textContent();
+        return message;
+    }
 }
